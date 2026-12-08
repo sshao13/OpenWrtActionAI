@@ -121,6 +121,16 @@ jobs:
             test -f package/custom/$d/Makefile || { echo "::error::package/custom/$d/Makefile 不存在"; exit 1; }
           done
 
+      - name: 写入默认 sysctl（开机默认启用 BBR）
+        run: |
+          cd /builder/openwrt
+          mkdir -p files/etc/sysctl.d
+          cat > files/etc/sysctl.d/99-bbr.conf << 'EOF'
+          net.ipv4.tcp_congestion_control=bbr
+          EOF
+          sed -i 's/^ *//' files/etc/sysctl.d/99-bbr.conf
+          cat files/etc/sysctl.d/99-bbr.conf
+
       - name: 导入基础配置并追加插件开关
         run: |
           if [ ! -f "$GITHUB_WORKSPACE/$CONFIG_FILE" ]; then
